@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-HYROX EPS • Collège Claudie Haigneré</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Barlow Condensed', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            hyrox: {
+              yellow: '#FACC15',
+              yellowHover: '#EAB308',
+              dark: '#090D16',
+              card: '#111827',
+              surface: '#1F2937',
+              green: '#10B981',
+              red: '#EF4444',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090D16;
+      color: #F8FAFC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Animation discrète du tracé de course sur le plan SVG */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -48;
+      }
+    }
+    .track-flow {
+      stroke-dasharray: 12 12;
+      animation: dashFlow 1.6s linear infinite;
+    }
+    .zone-group {
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .zone-group:hover {
+      filter: brightness(1.06);
+    }
+    .zone-active rect.zone-card-bg {
+      stroke: #FACC15 !important;
+      stroke-width: 5px !important;
+      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.65));
+    }
+    @keyframes runnerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .runner-bob {
+      animation: runnerPulse 0.9s ease-in-out infinite;
+    }
+    /* Masquer les flèches natives sur inputs numériques */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-hyrox-yellow selection:text-slate-950">
+
+  <!-- EN-TÊTE PRINCIPAL + NAVIGATION PAR ONGLETS -->
+  <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Identité visuelle -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-hyrox-yellow text-slate-950 flex items-center justify-center font-display font-extrabold text-2xl tracking-tighter shadow-md shadow-yellow-500/20">
+          HX
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-wide uppercase text-white leading-none">
+            MINI-HYROX EPS <span class="text-hyrox-yellow">•</span> COLLÈGE CLAUDIE HAIGNERÉ
+          </h1>
+          <p class="text-xs text-slate-400 font-medium mt-0.5">
+            EPS Cycle 4 (3e) • Champ d'Apprentissage n°1 • Collège Claudie Haigneré
+          </p>
+        </div>
+      </div>
+
+      <!-- Sélecteur d'onglets -->
+      <nav class="grid grid-cols-2 sm:flex bg-slate-900 p-1 rounded-xl border border-slate-800" role="tablist">
+        <button
+          id="tab-btn-presentation"
+          onclick="switchTab('presentation')"
+          role="tab"
+          aria-selected="true"
+          class="px-4 py-2.5 rounded-lg font-display font-bold uppercase tracking-wider text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-hyrox-yellow text-slate-950 shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+          Présentation & Parcours
+        </button>
+        <button
+          id="tab-btn-juge"
+          onclick="switchTab('juge')"
+          role="tab"
+          aria-selected="false"
+          class="px-4 py-2.5 rounded-lg font-display font-bold uppercase tracking-wider text-sm sm:text-base transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          Espace Juge
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 1 : PRÉSENTATION & PARCOURS                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-presentation" class="space-y-6">
+
+      <!-- Bannière Hero du format pédagogique -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-hyrox-yellow/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hyrox-yellow/15 border border-hyrox-yellow/30 text-hyrox-yellow text-xs font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-hyrox-yellow animate-pulse"></span>
+              Épreuve Time-Trial • Séance 1 (Rouillac)
+            </div>
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl uppercase tracking-tight text-white">
+              1 200 m de course + 290 répétitions fonctionnelles en binôme
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Chaque binôme d'athlètes affronte le chronomètre en alternant course périphérique et ateliers au cœur du gymnase. <strong>Partage libre des répétitions</strong> sur les ateliers 1, 3, 4 et 5 (1 seul élève actif), et <strong>duo synchronisé face à face</strong> sur le Gainage High-Five.
+            </p>
+          </div>
+
+          <!-- Cartes clés d'organisation -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400 uppercase font-semibold">Organisation</div>
+              <div class="font-display font-bold text-xl text-white mt-0.5">2 Athlètes / 2 Juges</div>
+              <div class="text-xs text-hyrox-yellow mt-0.5">Juges en chasuble fluo</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400 uppercase font-semibold">Départs</div>
+              <div class="font-display font-bold text-xl text-white mt-0.5">Échelonnés</div>
+              <div class="text-xs text-emerald-400 mt-0.5">Fluide sans attente</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400 uppercase font-semibold">Piste Course</div>
+              <div class="font-display font-bold text-xl text-white mt-0.5">12 Tours (~1 200 m)</div>
+              <div class="text-xs text-slate-400 mt-0.5">Sens unique antihoraire</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400 uppercase font-semibold">Temps Observés 3e</div>
+              <div class="font-display font-bold text-xl text-white mt-0.5">10'55 à 19'28</div>
+              <div class="text-xs text-slate-400 mt-0.5">Record S1 : 10:55</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAN TACTIQUE INTERACTIF DU GYMNASE + FICHE DÉTAILLÉE DE L'ATELIER -->
+      <div class="space-y-6">
+
+        <!-- Carte Visuelle Grand Format du gymnase 40x20m -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-wide text-white">
+                Visualisation du Parcours • Gymnase (40 × 20 m)
+              </h3>
+              <p class="text-sm text-slate-300">
+                Touchez un atelier sur le terrain pour afficher ses consignes d'exécution et ses variantes
+              </p>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-hyrox-yellow uppercase tracking-wider self-start sm:self-auto">
+              <span>5 Ateliers</span>
+              <span>•</span>
+              <span>Sens Unique</span>
+            </div>
+          </div>
+
+          <!-- SVG Haute Lisibilité : Gymnase lumineux avec élèves illustrés en action -->
+          <div class="w-full overflow-hidden rounded-2xl border-2 border-slate-700 bg-[#E6C288] shadow-inner">
+            <svg viewBox="0 0 1120 630" class="w-full h-auto select-none block" aria-label="Visualisation illustrée du gymnase Mini-HYROX avec élèves et juges">
+              <defs>
+                <!-- Dégradé parquet bois lumineux -->
+                <linearGradient id="woodFloor" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#EBD09E" />
+                  <stop offset="50%" stop-color="#DFBA7C" />
+                  <stop offset="100%" stop-color="#D4AA66" />
+                </linearGradient>
+
+                <!-- Texture lames de parquet subtiles -->
+                <pattern id="parquetPlanks" width="80" height="24" patternUnits="userSpaceOnUse">
+                  <rect width="80" height="24" fill="none" />
+                  <line x1="0" y1="0" x2="80" y2="0" stroke="#C69750" stroke-width="1" stroke-opacity="0.45" />
+                  <line x1="40" y1="0" x2="40" y2="12" stroke="#C69750" stroke-width="1" stroke-opacity="0.35" />
+                  <line x1="20" y1="12" x2="20" y2="24" stroke="#C69750" stroke-width="1" stroke-opacity="0.35" />
+                </pattern>
+
+                <!-- Ombre portée nette pour les cartes et personnages -->
+                <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#090D16" flood-opacity="0.35" />
+                </filter>
+
+                <!-- Flèche directionnelle piste -->
+                <marker id="trackArrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A" />
+                </marker>
+
+                <!-- Symbole Plot Orange -->
+                <g id="orangeCone">
+                  <ellipse cx="0" cy="8" rx="14" ry="6" fill="#9A3412" opacity="0.45" />
+                  <path d="M -12 7 L -4 -13 L 4 -13 L 12 7 Z" fill="#F97316" stroke="#FFFFFF" stroke-width="1.8" />
+                  <path d="M -7 -1 L 7 -1 L 5.5 -6 L -5.5 -6 Z" fill="#FFFFFF" />
+                </g>
+
+                <!-- Symbole Coureur Élève (sans dossard) -->
+                <g id="runnerStudent">
+                  <ellipse cx="0" cy="18" rx="11" ry="4" fill="#0F172A" opacity="0.28" />
+                  <path d="M -3 6 L -10 15 M 3 6 L 10 13" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                  <rect x="-7" y="-7" width="14" height="14" rx="4" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5" />
+                  <path d="M -7 -3 L -13 3 M 7 -3 L 13 -7" stroke="#FDBA74" stroke-width="3.5" stroke-linecap="round" />
+                  <circle cx="0" cy="-14" r="6.5" fill="#FDBA74" stroke="#1E293B" stroke-width="1.5" />
+                  <path d="M -6 -16 Q 0 -22 6 -16" fill="#334155" />
+                </g>
+
+                <!-- Symbole Juge avec chasuble jaune fluo + fiche -->
+                <g id="judgeFigure">
+                  <ellipse cx="0" cy="20" rx="10" ry="3.5" fill="#0F172A" opacity="0.3" />
+                  <line x1="-3.5" y1="8" x2="-3.5" y2="19" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round" />
+                  <line x1="3.5" y1="8" x2="3.5" y2="19" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round" />
+                  <rect x="-7" y="-6" width="14" height="15" rx="3.5" fill="#FACC15" stroke="#0F172A" stroke-width="1.6" />
+                  <rect x="4" y="-2" width="8" height="10" rx="1.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+                  <circle cx="0" cy="-13" r="6" fill="#FDBA74" stroke="#0F172A" stroke-width="1.4" />
+                  <path d="M -5.5 -15 Q 0 -20 5.5 -15" fill="#1E293B" />
+                </g>
+              </defs>
+
+              <!-- Fond parquet complet -->
+              <rect x="0" y="0" width="1120" height="630" fill="url(#woodFloor)" />
+              <rect x="0" y="0" width="1120" height="630" fill="url(#parquetPlanks)" />
+
+              <!-- Murs périphériques du gymnase -->
+              <rect x="6" y="6" width="1108" height="618" rx="14" fill="none" stroke="#334155" stroke-width="12" />
+
+              <!-- Couloir périphérique de course -->
+              <rect x="24" y="24" width="1072" height="582" rx="12" fill="none" stroke="#B45309" stroke-width="44" stroke-opacity="0.14" />
+              <rect x="44" y="44" width="1032" height="542" rx="10" fill="none" stroke="#0F172A" stroke-width="3" stroke-opacity="0.55" class="track-flow" />
+
+              <!-- Flèches de sens unique antihoraire très lisibles -->
+              <line x1="780" y1="30" x2="670" y2="30" stroke="#0F172A" stroke-width="3.5" marker-end="url(#trackArrow)" />
+              <line x1="450" y1="30" x2="340" y2="30" stroke="#0F172A" stroke-width="3.5" marker-end="url(#trackArrow)" />
+              <line x1="30" y1="180" x2="30" y2="270" stroke="#0F172A" stroke-width="3.5" marker-end="url(#trackArrow)" />
+              <line x1="340" y1="600" x2="450" y2="600" stroke="#0F172A" stroke-width="3.5" marker-end="url(#trackArrow)" />
+              <line x1="670" y1="600" x2="780" y2="600" stroke="#0F172A" stroke-width="3.5" marker-end="url(#trackArrow)" />
+              <line x1="1090" y1="440" x2="1090" y2="350" stroke="#0F172A" stroke-width="3.5" marker-end="url(#trackArrow)" />
+
+              <!-- Badge Piste Course en haut -->
+              <g transform="translate(415, 12)">
+                <rect x="0" y="0" width="290" height="30" rx="15" fill="#0F172A" stroke="#FACC15" stroke-width="2" />
+                <text x="145" y="20" fill="#FACC15" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="16" text-anchor="middle" letter-spacing="0.06em">
+                  PISTE COURSE • SENS UNIQUE (~100 M)
+                </text>
+              </g>
+
+              <!-- Tracés blancs officiels du terrain de Handball (40 x 20 m) -->
+              <rect x="86" y="66" width="948" height="498" fill="none" stroke="#FFFFFF" stroke-width="4" />
+              <!-- Ligne médiane & rond central -->
+              <line x1="560" y1="66" x2="560" y2="564" stroke="#FFFFFF" stroke-width="4" />
+              <circle cx="560" cy="315" r="54" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
+
+              <!-- Zone de but GAUCHE (6m + 9m pointillés + Cage) -->
+              <path d="M 86 195 A 120 120 0 0 1 86 435" fill="#3B82F6" fill-opacity="0.12" stroke="#FFFFFF" stroke-width="4" />
+              <path d="M 86 145 A 170 170 0 0 1 86 485" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 10" />
+              <rect x="66" y="270" width="20" height="90" fill="#FFFFFF" fill-opacity="0.35" stroke="#DC2626" stroke-width="4" />
+
+              <!-- Zone de but DROITE (6m + 9m pointillés + Cage) -->
+              <path d="M 1034 195 A 120 120 0 0 0 1034 435" fill="#3B82F6" fill-opacity="0.12" stroke="#FFFFFF" stroke-width="4" />
+              <path d="M 1034 145 A 170 170 0 0 0 1034 485" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 10" />
+              <rect x="1034" y="270" width="20" height="90" fill="#FFFFFF" fill-opacity="0.35" stroke="#DC2626" stroke-width="4" />
+
+              <!-- 8 Plots oranges délimitant le couloir extérieur -->
+              <use href="#orangeCone" x="86" y="66" />
+              <use href="#orangeCone" x="560" y="66" />
+              <use href="#orangeCone" x="1034" y="66" />
+              <use href="#orangeCone" x="86" y="315" />
+              <use href="#orangeCone" x="1034" y="315" />
+              <use href="#orangeCone" x="86" y="564" />
+              <use href="#orangeCone" x="560" y="564" />
+              <use href="#orangeCone" x="1034" y="564" />
+
+              <!-- ÉLÈVES EN COURSE SUR LA PISTE (Tenue EPS, SANS dossard) -->
+              <g class="runner-bob">
+                <use href="#runnerStudent" x="230" y="34" />
+                <use href="#runnerStudent" x="880" y="34" />
+                <use href="#runnerStudent" x="34" y="450" />
+                <use href="#runnerStudent" x="260" y="594" />
+                <use href="#runnerStudent" x="860" y="594" />
+                <use href="#runnerStudent" x="1086" y="180" />
+              </g>
+
+              <!-- POSTE TIMER & LIGNE D'ARRIVÉE (Bordure gauche) -->
+              <g transform="translate(12, 345)" filter="url(#cardShadow)">
+                <rect x="0" y="0" width="54" height="118" rx="10" fill="#090D16" stroke="#10B981" stroke-width="3" />
+                <text x="27" y="24" fill="#10B981" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="14" text-anchor="middle">TIMER</text>
+                <rect x="6" y="34" width="42" height="28" rx="4" fill="#022C22" stroke="#10B981" stroke-width="1.5" />
+                <text x="27" y="53" fill="#34D399" font-family="JetBrains Mono, monospace" font-weight="700" font-size="13" text-anchor="middle">14:32</text>
+                <text x="27" y="82" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="12" text-anchor="middle">ARRIVÉE</text>
+                <text x="27" y="98" fill="#FACC15" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="11" text-anchor="middle">FINALE</text>
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- LES 5 ZONES D'ATELIERS ILLUSTRÉES (GRANDE LISIBILITÉ)     -->
+              <!-- ========================================================= -->
+
+              <!-- ZONE 2 : GAINAGE HIGH-FIVE (Haut Gauche) — DUO FACE À FACE -->
+              <g id="svg-zone-2" class="zone-group" onclick="selectZone(2)" transform="translate(160, 88)" filter="url(#cardShadow)">
+                <rect class="zone-card-bg" x="0" y="0" width="320" height="154" rx="16" fill="#0F172A" fill-opacity="0.93" stroke="#38BDF8" stroke-width="3" />
+                <circle cx="28" cy="28" r="17" fill="#38BDF8" />
+                <text x="28" y="35" fill="#090D16" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" text-anchor="middle">2</text>
+                <text x="54" y="34" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="23">GAINAGE HIGH-FIVE</text>
+                <rect x="234" y="13" width="72" height="28" rx="8" fill="#38BDF8" fill-opacity="0.2" stroke="#38BDF8" stroke-width="1.5" />
+                <text x="270" y="32" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" text-anchor="middle">50 REPS</text>
+
+                <!-- Illustration : 2 athlètes en planche haute face à face se tapant dans la main -->
+                <g transform="translate(118, 96)">
+                  <line x1="-75" y1="8" x2="-22" y2="-2" stroke="#2563EB" stroke-width="7" stroke-linecap="round" />
+                  <line x1="-25" y1="0" x2="-25" y2="16" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+                  <circle cx="-16" cy="-7" r="6" fill="#FDBA74" />
+                  <line x1="-22" y1="-2" x2="-2" y2="-8" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+
+                  <line x1="75" y1="8" x2="22" y2="-2" stroke="#DC2626" stroke-width="7" stroke-linecap="round" />
+                  <line x1="25" y1="0" x2="25" y2="16" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+                  <circle cx="16" cy="-7" r="6" fill="#FDBA74" />
+                  <line x1="22" y1="-2" x2="2" y2="-8" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+
+                  <circle cx="0" cy="-9" r="6" fill="#FACC15" />
+                </g>
+
+                <!-- 2 Juges en chasuble fluo observant -->
+                <use href="#judgeFigure" x="258" y="92" />
+                <use href="#judgeFigure" x="290" y="92" />
+
+                <text x="160" y="140" fill="#BAE6FD" font-family="Inter, sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+                  Duo synchronisé face à face • Tapes main
+                </text>
+              </g>
+
+              <!-- ZONE 1 : JUMPING JACKS (Haut Droite) -->
+              <g id="svg-zone-1" class="zone-group zone-active" onclick="selectZone(1)" transform="translate(640, 88)" filter="url(#cardShadow)">
+                <rect class="zone-card-bg" x="0" y="0" width="320" height="154" rx="16" fill="#0F172A" fill-opacity="0.93" stroke="#10B981" stroke-width="3" />
+                <circle cx="28" cy="28" r="17" fill="#10B981" />
+                <text x="28" y="35" fill="#090D16" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" text-anchor="middle">1</text>
+                <text x="54" y="34" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="23">JUMPING JACKS</text>
+                <rect x="226" y="13" width="80" height="28" rx="8" fill="#10B981" fill-opacity="0.2" stroke="#10B981" stroke-width="1.5" />
+                <text x="266" y="32" fill="#34D399" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" text-anchor="middle">100 REPS</text>
+
+                <!-- Illustration : 1 athlète en Jumping Jack + 1 partenaire en relais -->
+                <g transform="translate(86, 92)">
+                  <line x1="-3" y1="6" x2="-13" y2="20" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                  <line x1="3" y1="6" x2="13" y2="20" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                  <rect x="-7" y="-8" width="14" height="15" rx="4" fill="#2563EB" stroke="#FFF" stroke-width="1.4" />
+                  <line x1="-6" y1="-5" x2="-15" y2="-20" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+                  <line x1="6" y1="-5" x2="15" y2="-20" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+                  <circle cx="0" cy="-14" r="6" fill="#FDBA74" />
+                </g>
+                <use href="#runnerStudent" x="145" y="92" />
+
+                <!-- 2 Juges en chasuble fluo -->
+                <use href="#judgeFigure" x="245" y="92" />
+                <use href="#judgeFigure" x="282" y="92" />
+
+                <text x="160" y="140" fill="#A7F3D0" font-family="Inter, sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+                  Relais libre (1 actif) • Mains hautes + pieds
+                </text>
+              </g>
+
+              <!-- ZONE 5 : SPRAWLS (Centre) -->
+              <g id="svg-zone-5" class="zone-group" onclick="selectZone(5)" transform="translate(390, 252)" filter="url(#cardShadow)">
+                <rect class="zone-card-bg" x="0" y="0" width="340" height="142" rx="16" fill="#0F172A" fill-opacity="0.95" stroke="#F43F5E" stroke-width="3" />
+                <circle cx="28" cy="26" r="17" fill="#F43F5E" />
+                <text x="28" y="33" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" text-anchor="middle">5</text>
+                <text x="54" y="32" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="23">SPRAWLS (FINAL)</text>
+                <rect x="250" y="11" width="76" height="28" rx="8" fill="#F43F5E" fill-opacity="0.2" stroke="#F43F5E" stroke-width="1.5" />
+                <text x="288" y="30" fill="#FDA4AF" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" text-anchor="middle">40 REPS</text>
+
+                <!-- Illustration : 1 athlète en position sprawl planche + partenaire -->
+                <g transform="translate(95, 88)">
+                  <line x1="-38" y1="10" x2="12" y2="-2" stroke="#2563EB" stroke-width="7" stroke-linecap="round" />
+                  <line x1="10" y1="0" x2="10" y2="16" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+                  <circle cx="19" cy="-6" r="6" fill="#FDBA74" />
+                </g>
+                <use href="#runnerStudent" x="165" y="84" />
+
+                <!-- 2 Juges en chasuble fluo -->
+                <use href="#judgeFigure" x="255" y="84" />
+                <use href="#judgeFigure" x="292" y="84" />
+
+                <text x="170" y="130" fill="#FECDD3" font-family="Inter, sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+                  Relais libre • Planche gainée + retour debout
+                </text>
+              </g>
+
+              <!-- ZONE 4 : THRUSTERS (Bas Gauche) -->
+              <g id="svg-zone-4" class="zone-group" onclick="selectZone(4)" transform="translate(160, 404)" filter="url(#cardShadow)">
+                <rect class="zone-card-bg" x="0" y="0" width="320" height="150" rx="16" fill="#0F172A" fill-opacity="0.93" stroke="#FACC15" stroke-width="3" />
+                <circle cx="28" cy="28" r="17" fill="#FACC15" />
+                <text x="28" y="35" fill="#090D16" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" text-anchor="middle">4</text>
+                <text x="54" y="34" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="23">THRUSTERS</text>
+                <rect x="234" y="13" width="72" height="28" rx="8" fill="#FACC15" fill-opacity="0.2" stroke="#FACC15" stroke-width="1.5" />
+                <text x="270" y="32" fill="#FACC15" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" text-anchor="middle">50 REPS</text>
+
+                <!-- Illustration : 1 athlète poussant haltères au-dessus de la tête -->
+                <g transform="translate(86, 90)">
+                  <line x1="-4" y1="6" x2="-6" y2="19" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                  <line x1="4" y1="6" x2="6" y2="19" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                  <rect x="-7" y="-8" width="14" height="15" rx="4" fill="#2563EB" stroke="#FFF" stroke-width="1.4" />
+                  <line x1="-6" y1="-6" x2="-10" y2="-22" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+                  <line x1="6" y1="-6" x2="10" y2="-22" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+                  <rect x="-16" y="-26" width="12" height="5" rx="2" fill="#94A3B8" stroke="#FFF" stroke-width="1" />
+                  <rect x="4" y="-26" width="12" height="5" rx="2" fill="#94A3B8" stroke="#FFF" stroke-width="1" />
+                  <circle cx="0" cy="-14" r="6" fill="#FDBA74" />
+                </g>
+                <use href="#runnerStudent" x="145" y="90" />
+
+                <!-- 2 Juges en chasuble fluo -->
+                <use href="#judgeFigure" x="245" y="90" />
+                <use href="#judgeFigure" x="282" y="90" />
+
+                <text x="160" y="137" fill="#FEF08A" font-family="Inter, sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+                  Charge totale fixe attribuée (4 à 20 kg)
+                </text>
+              </g>
+
+              <!-- ZONE 3 : SQUATS (Bas Droite) -->
+              <g id="svg-zone-3" class="zone-group" onclick="selectZone(3)" transform="translate(640, 404)" filter="url(#cardShadow)">
+                <rect class="zone-card-bg" x="0" y="0" width="320" height="150" rx="16" fill="#0F172A" fill-opacity="0.93" stroke="#A855F7" stroke-width="3" />
+                <circle cx="28" cy="28" r="17" fill="#A855F7" />
+                <text x="28" y="35" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" text-anchor="middle">3</text>
+                <text x="54" y="34" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="23">SQUATS</text>
+                <rect x="234" y="13" width="72" height="28" rx="8" fill="#A855F7" fill-opacity="0.2" stroke="#A855F7" stroke-width="1.5" />
+                <text x="270" y="32" fill="#E9D5FF" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" text-anchor="middle">50 REPS</text>
+
+                <!-- Illustration : 1 athlète en flexion squat 90° -->
+                <g transform="translate(86, 92)">
+                  <path d="M -3 4 L -11 11 L -8 19 M 3 4 L 11 11 L 8 19" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                  <rect x="-7" y="-7" width="14" height="13" rx="4" fill="#2563EB" stroke="#FFF" stroke-width="1.4" />
+                  <line x1="6" y1="-4" x2="17" y2="-4" stroke="#FDBA74" stroke-width="4" stroke-linecap="round" />
+                  <circle cx="0" cy="-13" r="6" fill="#FDBA74" />
+                </g>
+                <use href="#runnerStudent" x="145" y="90" />
+
+                <!-- 2 Juges en chasuble fluo -->
+                <use href="#judgeFigure" x="245" y="90" />
+                <use href="#judgeFigure" x="282" y="90" />
+
+                <text x="160" y="137" fill="#E9D5FF" font-family="Inter, sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+                  Relais libre • Cuisses parallèles (90°)
+                </text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bandeau de Légende Ultra-Lisible -->
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm">
+            <div class="flex items-center gap-3">
+              <span class="w-4 h-4 rounded-full bg-blue-500 border-2 border-white shrink-0"></span>
+              <span class="text-slate-200 font-semibold">Athlètes <span class="text-slate-400 font-normal">(tenue EPS, sans dossard)</span></span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-4 h-4 rounded bg-hyrox-yellow border border-slate-900 shrink-0"></span>
+              <span class="text-slate-200 font-semibold">Juges <span class="text-slate-400 font-normal">(chasuble jaune fluo + fiche)</span></span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-4 h-4 rounded-full bg-orange-500 border-2 border-white shrink-0"></span>
+              <span class="text-slate-200 font-semibold">Sens de course unique <span class="text-slate-400 font-normal">(plots orange)</span></span>
+            </div>
+          </div>
+
+          <!-- Boutons rapides de sélection des ateliers -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4">
+            <button onclick="selectZone(1)" id="pill-zone-1" class="py-3 px-2 rounded-xl text-sm sm:text-base font-display font-extrabold uppercase tracking-wide bg-hyrox-yellow text-slate-950 border border-hyrox-yellow transition shadow">
+              1. Jumping Jacks
+            </button>
+            <button onclick="selectZone(2)" id="pill-zone-2" class="py-3 px-2 rounded-xl text-sm sm:text-base font-display font-extrabold uppercase tracking-wide bg-slate-800 text-slate-200 border border-slate-700 hover:border-slate-500 transition">
+              2. Gainage High-Five
+            </button>
+            <button onclick="selectZone(3)" id="pill-zone-3" class="py-3 px-2 rounded-xl text-sm sm:text-base font-display font-extrabold uppercase tracking-wide bg-slate-800 text-slate-200 border border-slate-700 hover:border-slate-500 transition">
+              3. Squats
+            </button>
+            <button onclick="selectZone(4)" id="pill-zone-4" class="py-3 px-2 rounded-xl text-sm sm:text-base font-display font-extrabold uppercase tracking-wide bg-slate-800 text-slate-200 border border-slate-700 hover:border-slate-500 transition">
+              4. Thrusters
+            </button>
+            <button onclick="selectZone(5)" id="pill-zone-5" class="col-span-2 sm:col-span-1 py-3 px-2 rounded-xl text-sm sm:text-base font-display font-extrabold uppercase tracking-wide bg-slate-800 text-slate-200 border border-slate-700 hover:border-slate-500 transition">
+              5. Sprawls
+            </button>
+          </div>
+        </div>
+
+        <!-- Fiche pédagogique dynamique grand format de l'atelier sélectionné -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl space-y-5" id="zone-detail-card">
+          <!-- Injecté dynamiquement par JS -->
+        </div>
+      </div>
+
+      <!-- FRISE CHRONOLOGIQUE DES 10 ÉTAPES + REPÈRES 3ÈME -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <h3 class="font-display font-bold text-2xl uppercase tracking-wide text-white">
+              Enchaînement Officiel des 10 Étapes
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Alternance stricte : un seul élève actif sur les ateliers 1, 3, 4, 5 — duo simultané sur le Gainage High-Five
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-300">Record Garçons : 10:55</span>
+            <span class="px-2.5 py-1 rounded-lg bg-pink-500/10 border border-pink-500/30 text-pink-300">Record Filles : 15:48</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">Record Mixte : 18:24</span>
+          </div>
+        </div>
+
+        <!-- Grille des 5 blocs (Course + Atelier) -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <!-- Bloc 1 -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Bloc 1</span>
+              <span class="px-2 py-0.5 rounded bg-hyrox-yellow/15 text-hyrox-yellow font-mono text-xs font-bold">4 TOURS</span>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">~400 m de course, puis :</div>
+              <div class="font-display font-extrabold text-xl text-white uppercase mt-0.5">100 Jumping Jacks</div>
+            </div>
+            <div class="text-xs text-emerald-400 font-medium pt-2 border-t border-slate-800/80">
+              Zone 1 • Haut Droite
+            </div>
+          </div>
+
+          <!-- Bloc 2 -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Bloc 2</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-mono text-xs font-bold">2 TOURS</span>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">~200 m de course, puis :</div>
+              <div class="font-display font-extrabold text-xl text-white uppercase mt-0.5">50 Gainage High-Five</div>
+            </div>
+            <div class="text-xs text-sky-400 font-medium pt-2 border-t border-slate-800/80">
+              Zone 2 • Duo face à face
+            </div>
+          </div>
+
+          <!-- Bloc 3 -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Bloc 3</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-mono text-xs font-bold">2 TOURS</span>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">~200 m de course, puis :</div>
+              <div class="font-display font-extrabold text-xl text-white uppercase mt-0.5">50 Squats</div>
+            </div>
+            <div class="text-xs text-purple-400 font-medium pt-2 border-t border-slate-800/80">
+              Zone 3 • Bas Droite
+            </div>
+          </div>
+
+          <!-- Bloc 4 -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Bloc 4</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-mono text-xs font-bold">2 TOURS</span>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">~200 m de course, puis :</div>
+              <div class="font-display font-extrabold text-xl text-white uppercase mt-0.5">50 Thrusters</div>
+            </div>
+            <div class="text-xs text-hyrox-yellow font-medium pt-2 border-t border-slate-800/80">
+              Zone 4 • Charge totale fixe
+            </div>
+          </div>
+
+          <!-- Bloc 5 -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Bloc 5</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-mono text-xs font-bold">2 TOURS</span>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">~200 m de course, puis :</div>
+              <div class="font-display font-extrabold text-xl text-white uppercase mt-0.5">40 Sprawls</div>
+            </div>
+            <div class="text-xs text-rose-400 font-medium pt-2 border-t border-slate-800/80">
+              Zone 5 • Arrivée Timer
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 2 : ESPACE JUGE (TABLETTE / SMARTPHONE LIVE SCORING)           -->
+    <!-- ===================================================================== -->
+    <section id="view-juge" class="hidden space-y-6">
+
+      <!-- 1. CONFIGURATION DU BINÔME & CHRONOMÈTRE -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Paramètres de l'équipe observée (7 colonnes) -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="font-display font-bold text-xl uppercase tracking-wide text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-hyrox-yellow"></span>
+              1. Identification du Quatuor
+            </h2>
+            <!-- Sélecteur de Vague -->
+            <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
+              <button type="button" onclick="setVague('Vague 1')" id="btn-vague-1" class="px-3 py-1 rounded-md text-xs font-bold uppercase bg-hyrox-yellow text-slate-950 transition">
+                Vague 1
+              </button>
+              <button type="button" onclick="setVague('Vague 2')" id="btn-vague-2" class="px-3 py-1 rounded-md text-xs font-bold uppercase text-slate-400 hover:text-white transition">
+                Vague 2
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-athletes" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Binôme Athlètes (sans dossard)
+              </label>
+              <input
+                type="text"
+                id="input-athletes"
+                placeholder="Ex : Thomas & Clément"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-hyrox-yellow rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+              />
+            </div>
+            <div>
+              <label for="input-judges" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Binôme Juges (chasubles fluo)
+              </label>
+              <input
+                type="text"
+                id="input-judges"
+                placeholder="Ex : Léa & Manon"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-hyrox-yellow rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+              />
+            </div>
+          </div>
+
+          <!-- Catégorie + Charge Thrusters -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1">
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Catégorie
+              </label>
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button type="button" onclick="setCategory('Garçons')" id="cat-Garçons" class="py-2 rounded-lg text-xs font-bold bg-hyrox-yellow text-slate-950 transition">
+                  Garçons
+                </button>
+                <button type="button" onclick="setCategory('Filles')" id="cat-Filles" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+                  Filles
+                </button>
+                <button type="button" onclick="setCategory('Mixte')" id="cat-Mixte" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+                  Mixte
+                </button>
+              </div>
+            </div>
+
+            <div class="sm:col-span-8">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Charge Thrusters attribuée (charge totale)
+              </label>
+              <div class="grid grid-cols-6 gap-1.5" id="weight-selector">
+                <!-- Boutons générés par JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chronomètre intégré & Saisie manuelle (5 colonnes) -->
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="font-display font-bold text-xl uppercase tracking-wide text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              2. Chronomètre Épreuve
+            </h2>
+            <button type="button" onclick="toggleManualTime()" class="text-xs font-semibold text-hyrox-yellow hover:underline">
+              Saisie manuelle Timer
+            </button>
+          </div>
+
+          <!-- Affichage numérique du chrono -->
+          <div id="stopwatch-panel" class="my-3 text-center bg-slate-950 border border-slate-800 rounded-xl py-4 px-3">
+            <div id="chrono-display" class="font-mono font-bold text-5xl sm:text-6xl tracking-tight text-white tabular-nums">
+              00:00<span class="text-2xl text-slate-500">.0</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">Déclenchez au signal de départ du binôme</div>
+          </div>
+
+          <!-- Panneau de saisie manuelle (masqué par défaut) -->
+          <div id="manual-time-panel" class="hidden my-3 bg-slate-950 border border-hyrox-yellow/40 rounded-xl p-3.5 space-y-2">
+            <div class="text-xs font-bold uppercase text-hyrox-yellow">Relevé au Timer mural (Arrivée)</div>
+            <div class="flex items-center justify-center gap-2">
+              <input type="number" id="manual-min" min="0" max="59" placeholder="14" class="w-20 bg-slate-900 border border-slate-700 rounded-lg py-2 text-center font-mono text-2xl font-bold text-white" />
+              <span class="font-mono text-2xl font-bold text-slate-400">min</span>
+              <input type="number" id="manual-sec" min="0" max="59" placeholder="32" class="w-20 bg-slate-900 border border-slate-700 rounded-lg py-2 text-center font-mono text-2xl font-bold text-white" />
+              <span class="font-mono text-2xl font-bold text-slate-400">sec</span>
+            </div>
+          </div>
+
+          <!-- Contrôles tactiles Start / Pause / Reset -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              id="btn-chrono-start"
+              onclick="startChrono()"
+              class="py-3 px-3 rounded-xl font-display font-extrabold uppercase tracking-wider text-base bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 transition shadow-md shadow-emerald-500/20"
+            >
+              Démarrer
+            </button>
+            <button
+              type="button"
+              id="btn-chrono-pause"
+              onclick="pauseChrono()"
+              class="py-3 px-3 rounded-xl font-display font-extrabold uppercase tracking-wider text-base bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 transition"
+            >
+              Pause
+            </button>
+            <button
+              type="button"
+              onclick="resetChrono()"
+              class="py-3 px-3 rounded-xl font-display font-bold uppercase tracking-wider text-sm bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 border border-slate-700 transition"
+            >
+              Zéro
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANDEAU DE PROGRESSION GLOBALE EN DIRECT -->
+      <div class="sticky top-[68px] z-30 bg-slate-900/95 backdrop-blur border border-slate-700 rounded-2xl p-3.5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+          <div class="flex items-center gap-4 text-xs sm:text-sm font-bold">
+            <span class="text-white">
+              Tours : <span id="stat-laps" class="font-mono text-hyrox-yellow text-base">0 / 12</span>
+            </span>
+            <span class="text-white">
+              Répétitions : <span id="stat-reps" class="font-mono text-emerald-400 text-base">0 / 290</span>
+            </span>
+            <span class="text-white">
+              No-Reps : <span id="stat-noreps" class="font-mono text-rose-400 text-base">0</span>
+            </span>
+          </div>
+          <span id="stat-percent" class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-hyrox-yellow">
+            0 % complété
+          </span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-r from-hyrox-yellow to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 3. SUIVI INTERACTIF DES 10 ÉTAPES (COURSES + ATELIERS) -->
+      <div id="stages-container" class="space-y-4">
+        <!-- Généré dynamiquement par JS -->
+      </div>
+
+      <!-- 4. BILAN FINAL & ENREGISTREMENT -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-950 border-2 border-hyrox-yellow/50 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="font-display font-extrabold text-2xl uppercase tracking-wide text-white">
+              Validation & Bilan Final de l'Équipe
+            </h3>
+            <p class="text-xs text-slate-400">
+              Vérifiez que les 12 tours et 290 répétitions sont validés avant d'enregistrer
+            </p>
+          </div>
+          <button type="button" onclick="resetCurrentSheet()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 underline self-start sm:self-auto">
+            Réinitialiser la fiche en cours
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Temps Final</div>
+            <div id="summary-time" class="font-mono font-bold text-2xl text-hyrox-yellow mt-1">00:00</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Tours Validés</div>
+            <div id="summary-laps" class="font-mono font-bold text-2xl text-white mt-1">0 / 12</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Reps Valides</div>
+            <div id="summary-reps" class="font-mono font-bold text-2xl text-emerald-400 mt-1">0 / 290</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Total No-Reps</div>
+            <div id="summary-noreps" class="font-mono font-bold text-2xl text-rose-400 mt-1">0</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 col-span-2 sm:col-span-1">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Thrusters</div>
+            <div id="summary-weight" class="font-mono font-bold text-2xl text-sky-400 mt-1">8 kg</div>
+          </div>
+        </div>
+
+        <!-- Message de retour utilisateur -->
+        <div id="feedback-banner" class="hidden rounded-xl px-4 py-3 text-sm font-semibold"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            type="button"
+            onclick="saveResult()"
+            class="flex-1 py-4 px-6 rounded-xl font-display font-extrabold uppercase tracking-wider text-lg bg-hyrox-yellow hover:bg-hyrox-yellowHover active:scale-[0.99] text-slate-950 transition shadow-lg shadow-yellow-500/20 flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Enregistrer le résultat du binôme
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. TABLEAU DES RÉSULTATS EN DIRECT (LEADERBOARD CLASSE) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h3 class="font-display font-bold text-2xl uppercase tracking-wide text-white">
+              Tableau des Résultats • Classe de 3ème
+            </h3>
+            <p class="text-xs text-slate-400">
+              Classement chronométrique enregistré localement sur cet appareil
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportCSV()" class="px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+              Exporter CSV
+            </button>
+            <button type="button" onclick="confirmClearLeaderboard(event)" class="px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700 hover:text-rose-400 transition">
+              Vider le tableau
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtres catégories -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="filterLeaderboard('Tous')" id="filter-Tous" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-hyrox-yellow text-slate-950 transition">
+            Tous
+          </button>
+          <button type="button" onclick="filterLeaderboard('Garçons')" id="filter-Garçons" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 text-slate-300 hover:text-white transition">
+            Garçons
+          </button>
+          <button type="button" onclick="filterLeaderboard('Filles')" id="filter-Filles" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 text-slate-300 hover:text-white transition">
+            Filles
+          </button>
+          <button type="button" onclick="filterLeaderboard('Mixte')" id="filter-Mixte" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 text-slate-300 hover:text-white transition">
+            Mixte
+          </button>
+        </div>
+
+        <!-- Tableau responsive -->
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-950 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                <th class="py-3 px-3.5 font-bold">Rang</th>
+                <th class="py-3 px-3.5 font-bold">Binôme Athlètes</th>
+                <th class="py-3 px-3.5 font-bold">Catégorie</th>
+                <th class="py-3 px-3.5 font-bold">Charge totale</th>
+                <th class="py-3 px-3.5 font-bold">Temps</th>
+                <th class="py-3 px-3.5 font-bold">No-Reps</th>
+                <th class="py-3 px-3.5 font-bold">Juges</th>
+                <th class="py-3 px-3.5 font-bold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body" class="divide-y divide-slate-800/80 bg-slate-900">
+              <!-- Rempli dynamiquement par JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- PIED DE PAGE -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-4 px-4 text-center text-xs text-slate-500">
+    EPS Cycle 4 (3e) • Champ d'Apprentissage n°1 • Collège Claudie Haigneré (Rouillac) — Dispositif Mini-HYROX
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIQUE JAVASCRIPT DE L'APPLICATION                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. DONNÉES PÉDAGOGIQUES DES 5 ATELIERS (ONGLET PRÉSENTATION)
+    // -----------------------------------------------------------------------
+    const ZONES_DATA = {
+      1: {
+        num: 1,
+        title: "Jumping Jacks",
+        reps: 100,
+        location: "Zone 1 • Haut Droite",
+        mode: "Relais libre en binôme (1 seul athlète actif à la fois)",
+        accent: "emerald",
+        badgeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+        standard: "Départ pieds joints et bras le long du corps. À chaque saut, écarter simultanément les pieds au-delà de la largeur des épaules ET frapper les mains au-dessus de la tête (bras tendus).",
+        norep: "Mains qui ne se touchent pas au-dessus de la tête, bras fléchis devant le visage ou pieds qui restent serrés.",
+        levels: {
+          allege: "Pas latéral alterné sans saut (step-jack) avec montée complète des bras.",
+          standard: "100 Jumping Jacks complets partagés librement dans le binôme.",
+          renforce: "Séries de 25 minimum par relais sans pause."
+        }
+      },
+      2: {
+        num: 2,
+        title: "Gainage High-Five",
+        reps: 50,
+        location: "Zone 2 • Haut Gauche",
+        mode: "Duo simultané face à face : les 2 athlètes se tapent dans la main en planche",
+        accent: "sky",
+        badgeClass: "bg-sky-500/15 text-sky-400 border-sky-500/30",
+        standard: "Les 2 athlètes sont en position de planche haute face à face (mains sous les épaules, corps aligné). Ils se tapent simultanément dans la main (main droite contre main gauche, puis inversement) en gardant le bassin fixe (1 tape synchronisée = 1 rep, soit 25 par bras).",
+        norep: "Bassin qui vrille ou s'affaisse, fesses trop hautes, genoux posés au sol (en version standard) ou absence de contact franc entre les mains.",
+        levels: {
+          allege: "Planche sur les genoux face à face (alignement cuisses-bassin-épaules conservé).",
+          standard: "50 tapes de main synchronisées face à face (25 par bras) en planche haute.",
+          renforce: "Pieds serrés pendant toute la série ou ajout d'une pompe à deux toutes les 10 tapes."
+        }
+      },
+      3: {
+        num: 3,
+        title: "Squats",
+        reps: 50,
+        location: "Zone 3 • Bas Droite",
+        mode: "Relais libre en binôme (1 seul athlète actif à la fois)",
+        accent: "purple",
+        badgeClass: "bg-purple-500/15 text-purple-400 border-purple-500/30",
+        standard: "Pieds largeur d'épaules, talons ancrés au sol, dos droit. Fléchir les jambes jusqu'à amener les cuisses à l'horizontale (angle 90°), puis remonter jusqu'à l'extension complète des hanches et des genoux.",
+        norep: "Demi-flexion (cuisses au-dessus de l'horizontale) ou buste qui reste penché en avant en haut du mouvement.",
+        levels: {
+          allege: "Squat avec repère tactile arrière (effleurer un banc ou un plot haut).",
+          standard: "50 Air Squats complets à amplitude maximale.",
+          renforce: "Tempo contrôlé (descente en 2 secondes) ou maintien d'un médecine-ball contre le buste."
+        }
+      },
+      4: {
+        num: 4,
+        title: "Thrusters",
+        reps: 50,
+        location: "Zone 4 • Bas Gauche",
+        mode: "Relais libre en binôme (1 seul athlète actif à la fois)",
+        accent: "yellow",
+        badgeClass: "bg-hyrox-yellow/15 text-hyrox-yellow border-hyrox-yellow/30",
+        standard: "Haltères posés sur les épaules (charge totale attribuée). Réaliser un squat complet (cuisses horizontales) suivi immédiatement d'une poussée verticale jusqu'au verrouillage des bras tendus au-dessus de la tête.",
+        norep: "Squat incomplet avant la poussée, ou bras qui s'arrêtent devant le front sans verrouillage complet au-dessus des épaules.",
+        levels: {
+          allege: "Charge totale de 4 kg ou 6 kg (paire d'haltères de 2 ou 3 kg, ou kettlebell 4 kg tenue à deux mains).",
+          standard: "Charge totale de 8 kg ou 10 kg (paire d'haltères de 4 ou 5 kg) selon le profil du binôme.",
+          renforce: "Charge totale de 15 kg ou 20 kg (paire d'haltères de 7,5 ou 10 kg) pour les binômes aguerris."
+        }
+      },
+      5: {
+        num: 5,
+        title: "Sprawls",
+        reps: 40,
+        location: "Zone 5 • Centre (Dernier atelier avant Timer)",
+        mode: "Relais libre en binôme (1 seul athlète actif à la fois)",
+        accent: "rose",
+        badgeClass: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+        standard: "Poser les deux mains au sol devant les pieds, projeter les jambes en arrière en position de planche gainée (sans laisser tomber le bassin), ramener les pieds près des mains et se redresser debout hanches verrouillées.",
+        norep: "Bassin qui s'affaisse en cambrure lombaire lors du jeté de jambes, ou retour sans extension complète debout.",
+        levels: {
+          allege: "Sprawl en pas alternés (reculer puis avancer un pied après l'autre sans saut).",
+          standard: "40 Sprawls dynamiques complets.",
+          renforce: "Ajout d'un saut vertical mains au-dessus de la tête à la fin de chaque sprawl."
+        }
+      }
+    };
+
+    function selectZone(zoneId) {
+      const data = ZONES_DATA[zoneId];
+      if (!data) return;
+
+      // Mise à jour surbrillance SVG
+      document.querySelectorAll('.zone-group').forEach(el => el.classList.remove('zone-active'));
+      const svgEl = document.getElementById(`svg-zone-${zoneId}`);
+      if (svgEl) svgEl.classList.add('zone-active');
+
+      // Mise à jour boutons pilules
+      for (let i = 1; i <= 5; i++) {
+        const pill = document.getElementById(`pill-zone-${i}`);
+        if (!pill) continue;
+        const extraSpan = i === 5 ? 'col-span-2 sm:col-span-1 ' : '';
+        if (i === zoneId) {
+          pill.className = `${extraSpan}py-3 px-2 rounded-xl text-sm sm:text-base font-display font-extrabold uppercase tracking-wide bg-hyrox-yellow text-slate-950 border border-hyrox-yellow transition shadow`;
+        } else {
+          pill.className = `${extraSpan}py-3 px-2 rounded-xl text-sm sm:text-base font-display font-extrabold uppercase tracking-wide bg-slate-800 text-slate-200 border border-slate-700 hover:border-slate-500 transition`;
+        }
+      }
+
+      // Injection de la carte pédagogique grand format
+      const card = document.getElementById('zone-detail-card');
+      card.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-md border text-xs font-bold uppercase tracking-wider ${data.badgeClass}">
+              ${data.location}
+            </span>
+            <h3 class="font-display font-extrabold text-3xl sm:text-4xl uppercase text-white mt-2">
+              ${data.num}. ${data.title}
+            </h3>
+            <p class="text-sm sm:text-base font-bold text-hyrox-yellow mt-1">
+              ${data.mode}
+            </p>
+          </div>
+          <div class="text-center bg-slate-950 border-2 border-slate-800 rounded-2xl px-5 py-3 shrink-0 self-start sm:self-center">
+            <div class="font-mono font-extrabold text-3xl text-hyrox-yellow">${data.reps}</div>
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Reps binôme</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-emerald-950/35 border border-emerald-500/35 rounded-xl p-4">
+            <div class="text-sm font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-2 mb-1.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Critère de validation (Juge)
+            </div>
+            <p class="text-sm sm:text-base text-slate-100 leading-relaxed">${data.standard}</p>
+          </div>
+
+          <div class="bg-rose-950/35 border border-rose-500/35 rounded-xl p-4">
+            <div class="text-sm font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-2 mb-1.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              Motif de « NO-REP »
+            </div>
+            <p class="text-sm sm:text-base text-slate-100 leading-relaxed">${data.norep}</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Différenciation Pédagogique (3 niveaux)</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+              <div class="font-bold text-sky-400 uppercase text-xs mb-1">Variante Allégée</div>
+              <div class="text-slate-200">${data.levels.allege}</div>
+            </div>
+            <div class="bg-slate-950 border border-hyrox-yellow/30 rounded-xl p-3.5">
+              <div class="font-bold text-hyrox-yellow uppercase text-xs mb-1">Variante Standard (3e)</div>
+              <div class="text-slate-200">${data.levels.standard}</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+              <div class="font-bold text-rose-400 uppercase text-xs mb-1">Variante Renforcée</div>
+              <div class="text-slate-200">${data.levels.renforce}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. NAVIGATION ENTRE LES ONGLETS
+    // -----------------------------------------------------------------------
+    function switchTab(tabName) {
+      const viewPres = document.getElementById('view-presentation');
+      const viewJuge = document.getElementById('view-juge');
+      const btnPres = document.getElementById('tab-btn-presentation');
+      const btnJuge = document.getElementById('tab-btn-juge');
+
+      if (tabName === 'presentation') {
+        viewPres.classList.remove('hidden');
+        viewJuge.classList.add('hidden');
+        btnPres.className = "px-4 py-2.5 rounded-lg font-display font-bold uppercase tracking-wider text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-hyrox-yellow text-slate-950 shadow-sm";
+        btnJuge.className = "px-4 py-2.5 rounded-lg font-display font-bold uppercase tracking-wider text-sm sm:text-base transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white";
+      } else {
+        viewPres.classList.add('hidden');
+        viewJuge.classList.remove('hidden');
+        btnJuge.className = "px-4 py-2.5 rounded-lg font-display font-bold uppercase tracking-wider text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-hyrox-yellow text-slate-950 shadow-sm";
+        btnPres.className = "px-4 py-2.5 rounded-lg font-display font-bold uppercase tracking-wider text-sm sm:text-base transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white";
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. ÉTAT DE L'ESPACE JUGE & COMPTEURS DES 10 ÉTAPES
+    // -----------------------------------------------------------------------
+    const WEIGHTS = ['4 kg', '6 kg', '8 kg', '10 kg', '15 kg', '20 kg'];
+
+    const STAGES_CONFIG = [
+      { id: 'run1', type: 'run', step: 'Étape 1', title: 'Course Piste (Départ)', target: 4, rule: 'Rester à l’extérieur des plots, sens unique antihoraire (~400 m).' },
+      { id: 'ex1',  type: 'ex',  step: 'Étape 1 bis', title: '1. Jumping Jacks', target: 100, rule: 'Mains se touchent au-dessus de la tête + pieds écartés simultanément.' },
+      { id: 'run2', type: 'run', step: 'Étape 2', title: 'Course Piste', target: 2, rule: 'Rester à l’extérieur des plots, sens unique (~200 m).' },
+      { id: 'ex2',  type: 'ex',  step: 'Étape 2 bis', title: '2. Gainage High-Five', target: 50, rule: '50 tapes de main synchronisées face à face (25 par bras) en position planche haute, bassin fixe.' },
+      { id: 'run3', type: 'run', step: 'Étape 3', title: 'Course Piste', target: 2, rule: 'Rester à l’extérieur des plots, sens unique (~200 m).' },
+      { id: 'ex3',  type: 'ex',  step: 'Étape 3 bis', title: '3. Squats', target: 50, rule: 'Cuisses à l’horizontale (90°) en bas + extension complète en haut.' },
+      { id: 'run4', type: 'run', step: 'Étape 4', title: 'Course Piste', target: 2, rule: 'Rester à l’extérieur des plots, sens unique (~200 m).' },
+      { id: 'ex4',  type: 'ex',  step: 'Étape 4 bis', title: '4. Thrusters (Charge totale fixe)', target: 50, rule: 'Squat complet (cuisses horizontales) + poussée bras verrouillés en haut.' },
+      { id: 'run5', type: 'run', step: 'Étape 5', title: 'Course Piste (Dernier bloc)', target: 2, rule: 'Rester à l’extérieur des plots, sens unique (~200 m).' },
+      { id: 'ex5',  type: 'ex',  step: 'Étape 5 bis', title: '5. Sprawls (Arrivée Timer)', target: 40, rule: 'Mains au sol, planche gainée sans cambrer + retour debout complet.' }
+    ];
+
+    let judgeState = {
+      vague: 'Vague 1',
+      category: 'Garçons',
+      weight: '8 kg',
+      manualTime: false,
+      stages: {}
+    };
+
+    function initJudgeState() {
+      STAGES_CONFIG.forEach(s => {
+        if (s.type === 'run') {
+          judgeState.stages[s.id] = { laps: Array(s.target).fill(false) };
+        } else {
+          judgeState.stages[s.id] = { reps: 0, noreps: 0 };
+        }
+      });
+    }
+
+    function renderWeightButtons() {
+      const container = document.getElementById('weight-selector');
+      container.innerHTML = WEIGHTS.map(w => {
+        const active = judgeState.weight === w;
+        return `
+          <button
+            type="button"
+            onclick="setWeight('${w}')"
+            class="py-2 px-1 rounded-xl font-mono text-xs font-bold border transition ${
+              active
+                ? 'bg-hyrox-yellow text-slate-950 border-hyrox-yellow shadow'
+                : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
+            }"
+          >
+            ${w}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setVague(v) {
+      judgeState.vague = v;
+      document.getElementById('btn-vague-1').className = v === 'Vague 1'
+        ? 'px-3 py-1 rounded-md text-xs font-bold uppercase bg-hyrox-yellow text-slate-950 transition'
+        : 'px-3 py-1 rounded-md text-xs font-bold uppercase text-slate-400 hover:text-white transition';
+      document.getElementById('btn-vague-2').className = v === 'Vague 2'
+        ? 'px-3 py-1 rounded-md text-xs font-bold uppercase bg-hyrox-yellow text-slate-950 transition'
+        : 'px-3 py-1 rounded-md text-xs font-bold uppercase text-slate-400 hover:text-white transition';
+    }
+
+    function setCategory(cat) {
+      judgeState.category = cat;
+      ['Garçons', 'Filles', 'Mixte'].forEach(c => {
+        const btn = document.getElementById(`cat-${c}`);
+        btn.className = c === cat
+          ? 'py-2 rounded-lg text-xs font-bold bg-hyrox-yellow text-slate-950 transition'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      });
+    }
+
+    function setWeight(w) {
+      judgeState.weight = w;
+      renderWeightButtons();
+      renderStages();
+      updateStats();
+    }
+
+    function renderStages() {
+      const container = document.getElementById('stages-container');
+      container.innerHTML = STAGES_CONFIG.map(stage => {
+        const st = judgeState.stages[stage.id];
+
+        if (stage.type === 'run') {
+          const completedCount = st.laps.filter(Boolean).length;
+          const isDone = completedCount === stage.target;
+          const lapButtons = st.laps.map((done, idx) => `
+            <button
+              type="button"
+              onclick="toggleLap('${stage.id}', ${idx})"
+              class="py-3 px-4 rounded-xl font-display font-extrabold uppercase tracking-wider text-base border-2 transition active:scale-95 flex items-center justify-center gap-2 ${
+                done
+                  ? 'bg-emerald-500 border-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20'
+                  : 'bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-500'
+              }"
+            >
+              ${done ? '✓ ' : ''}Tour ${idx + 1}
+            </button>
+          `).join('');
+
+          return `
+            <div class="bg-slate-900/90 border ${isDone ? 'border-emerald-500/50' : 'border-slate-800'} rounded-2xl p-4 sm:p-5 shadow-md transition">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold uppercase">${stage.step}</span>
+                    <h4 class="font-display font-bold text-xl uppercase text-white">${stage.title}</h4>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">${stage.rule}</p>
+                </div>
+                <div class="grid grid-cols-${stage.target} gap-2 sm:min-w-[260px]">
+                  ${lapButtons}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const isDone = st.reps >= stage.target;
+          const pct = Math.min(100, Math.round((st.reps / stage.target) * 100));
+          const weightBadge = stage.id === 'ex4'
+            ? `<span class="px-2 py-0.5 rounded bg-hyrox-yellow/20 text-hyrox-yellow font-mono text-xs font-bold">${judgeState.weight} (total)</span>`
+            : '';
+
+          return `
+            <div class="bg-slate-900 border-2 ${isDone ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-4 sm:p-5 shadow-lg space-y-4 transition">
+              <!-- En-tête de l'atelier -->
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1 max-w-xl">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-hyrox-yellow/15 text-hyrox-yellow text-xs font-bold uppercase">${stage.step}</span>
+                    <h4 class="font-display font-extrabold text-2xl uppercase text-white">${stage.title}</h4>
+                    ${weightBadge}
+                    ${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold uppercase">✓ Validé</span>' : ''}
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-300">
+                    <strong class="text-emerald-400">Règle :</strong> ${stage.rule}
+                  </p>
+                </div>
+
+                <!-- Compteur principal + No-Reps -->
+                <div class="flex items-center gap-3 ml-auto sm:ml-0">
+                  <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center min-w-[110px]">
+                    <div class="font-mono font-bold text-2xl sm:text-3xl ${isDone ? 'text-emerald-400' : 'text-white'}">
+                      ${st.reps}<span class="text-sm text-slate-500">/${stage.target}</span>
+                    </div>
+                    <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Valides</div>
+                  </div>
+                  <div class="bg-rose-950/30 border border-rose-500/30 rounded-xl px-3 py-2 text-center min-w-[76px]">
+                    <div class="font-mono font-bold text-2xl text-rose-400">${st.noreps}</div>
+                    <div class="text-[10px] uppercase font-bold tracking-wider text-rose-300">No-Reps</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Barre de progression de l'atelier -->
+              <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                <div class="h-full ${isDone ? 'bg-emerald-400' : 'bg-hyrox-yellow'} transition-all duration-200" style="width: ${pct}%"></div>
+              </div>
+
+              <!-- Boutons tactiles de comptage rapide -->
+              <div class="grid grid-cols-5 gap-2">
+                <button
+                  type="button"
+                  onclick="addReps('${stage.id}', -1)"
+                  class="py-3.5 rounded-xl font-mono font-bold text-base bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 border border-slate-700 transition"
+                >
+                  -1
+                </button>
+                <button
+                  type="button"
+                  onclick="addReps('${stage.id}', 1)"
+                  class="py-3.5 rounded-xl font-mono font-extrabold text-lg bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 transition shadow"
+                >
+                  +1
+                </button>
+                <button
+                  type="button"
+                  onclick="addReps('${stage.id}', 5)"
+                  class="py-3.5 rounded-xl font-mono font-extrabold text-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white transition shadow"
+                >
+                  +5
+                </button>
+                <button
+                  type="button"
+                  onclick="addReps('${stage.id}', 10)"
+                  class="py-3.5 rounded-xl font-mono font-extrabold text-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-white transition shadow"
+                >
+                  +10
+                </button>
+                <button
+                  type="button"
+                  onclick="addNoRep('${stage.id}')"
+                  class="py-3.5 px-1 rounded-xl font-display font-extrabold uppercase tracking-wide text-sm sm:text-base bg-rose-600 hover:bg-rose-500 active:scale-95 text-white transition shadow shadow-rose-600/20"
+                >
+                  +1 NO-REP
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function toggleLap(stageId, lapIndex) {
+      const st = judgeState.stages[stageId];
+      st.laps[lapIndex] = !st.laps[lapIndex];
+      renderStages();
+      updateStats();
+    }
+
+    function addReps(stageId, delta) {
+      const cfg = STAGES_CONFIG.find(s => s.id === stageId);
+      const st = judgeState.stages[stageId];
+      st.reps = Math.max(0, Math.min(cfg.target, st.reps + delta));
+      renderStages();
+      updateStats();
+    }
+
+    function addNoRep(stageId) {
+      judgeState.stages[stageId].noreps += 1;
+      renderStages();
+      updateStats();
+    }
+
+    function updateStats() {
+      let totalLaps = 0;
+      let totalReps = 0;
+      let totalNoReps = 0;
+
+      STAGES_CONFIG.forEach(s => {
+        const st = judgeState.stages[s.id];
+        if (s.type === 'run') {
+          totalLaps += st.laps.filter(Boolean).length;
+        } else {
+          totalReps += st.reps;
+          totalNoReps += st.noreps;
+        }
+      });
+
+      const pct = Math.round(((totalLaps + totalReps) / (12 + 290)) * 100);
+
+      document.getElementById('stat-laps').textContent = `${totalLaps} / 12`;
+      document.getElementById('stat-reps').textContent = `${totalReps} / 290`;
+      document.getElementById('stat-noreps').textContent = totalNoReps;
+      document.getElementById('stat-percent').textContent = `${pct} % complété`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('summary-laps').textContent = `${totalLaps} / 12`;
+      document.getElementById('summary-reps').textContent = `${totalReps} / 290`;
+      document.getElementById('summary-noreps').textContent = totalNoReps;
+      document.getElementById('summary-weight').textContent = judgeState.weight;
+      document.getElementById('summary-time').textContent = getFormattedFinalTime();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. CHRONOMÈTRE INTÉGRÉ & SAISIE MANUELLE
+    // -----------------------------------------------------------------------
+    let chronoInterval = null;
+    let elapsedMs = 0;
+    let startTime = 0;
+
+    function formatMs(ms, withTenths = true) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      const tenths = Math.floor((ms % 1000) / 100);
+      const mm = String(minutes).padStart(2, '0');
+      const ss = String(seconds).padStart(2, '0');
+      return withTenths ? `${mm}:${ss}<span class="text-2xl text-slate-500">.${tenths}</span>` : `${mm}:${ss}`;
+    }
+
+    function startChrono() {
+      if (chronoInterval) return;
+      if (judgeState.manualTime) toggleManualTime();
+      startTime = Date.now() - elapsedMs;
+      chronoInterval = setInterval(() => {
+        elapsedMs = Date.now() - startTime;
+        document.getElementById('chrono-display').innerHTML = formatMs(elapsedMs, true);
+        document.getElementById('summary-time').textContent = formatMs(elapsedMs, false);
+      }, 100);
+    }
+
+    function pauseChrono() {
+      if (!chronoInterval) return;
+      clearInterval(chronoInterval);
+      chronoInterval = null;
+      document.getElementById('summary-time').textContent = getFormattedFinalTime();
+    }
+
+    function resetChrono() {
+      pauseChrono();
+      elapsedMs = 0;
+      document.getElementById('chrono-display').innerHTML = formatMs(0, true);
+      document.getElementById('manual-min').value = '';
+      document.getElementById('manual-sec').value = '';
+      updateStats();
+    }
+
+    function toggleManualTime() {
+      judgeState.manualTime = !judgeState.manualTime;
+      const swPanel = document.getElementById('stopwatch-panel');
+      const mnPanel = document.getElementById('manual-time-panel');
+      if (judgeState.manualTime) {
+        pauseChrono();
+        swPanel.classList.add('hidden');
+        mnPanel.classList.remove('hidden');
+      } else {
+        mnPanel.classList.add('hidden');
+        swPanel.classList.remove('hidden');
+      }
+      updateStats();
+    }
+
+    function getFormattedFinalTime() {
+      if (judgeState.manualTime) {
+        const m = parseInt(document.getElementById('manual-min').value || '0', 10);
+        const s = parseInt(document.getElementById('manual-sec').value || '0', 10);
+        return `${String(Math.max(0, m)).padStart(2, '0')}:${String(Math.max(0, Math.min(59, s))).padStart(2, '0')}`;
+      }
+      return formatMs(elapsedMs, false);
+    }
+
+    function getFinalSeconds() {
+      if (judgeState.manualTime) {
+        const m = parseInt(document.getElementById('manual-min').value || '0', 10);
+        const s = parseInt(document.getElementById('manual-sec').value || '0', 10);
+        return (Math.max(0, m) * 60) + Math.max(0, Math.min(59, s));
+      }
+      return Math.floor(elapsedMs / 1000);
+    }
+
+    document.addEventListener('input', (e) => {
+      if (e.target && (e.target.id === 'manual-min' || e.target.id === 'manual-sec')) {
+        document.getElementById('summary-time').textContent = getFormattedFinalTime();
+      }
+    });
+
+    // -----------------------------------------------------------------------
+    // 5. ENREGISTREMENT & TABLEAU DES RÉSULTATS (LOCALSTORAGE + CSV)
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'mini_hyrox_haignere_results_v2';
+    let currentFilter = 'Tous';
+
+    function loadResults() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error(e);
+      }
+      return [
+        { id: 1, athletes: 'Thomas & Clément', judges: 'Juge A & B', category: 'Garçons', weight: '15 kg', timeStr: '10:55', totalSec: 655, noreps: 1, vague: 'Vague 1' },
+        { id: 2, athletes: 'Mélusine & Clémence', judges: 'Juge C & D', category: 'Filles', weight: '8 kg', timeStr: '15:48', totalSec: 948, noreps: 0, vague: 'Vague 1' },
+        { id: 3, athletes: 'Raphaël & Mathilde', judges: 'Juge E & F', category: 'Mixte', weight: '10 kg', timeStr: '18:24', totalSec: 1104, noreps: 2, vague: 'Vague 2' }
+      ];
+    }
+
+    function saveResultsList(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function showBanner(msg, isError = false) {
+      const banner = document.getElementById('feedback-banner');
+      banner.textContent = msg;
+      banner.className = isError
+        ? 'rounded-xl px-4 py-3 text-sm font-semibold bg-rose-950/60 border border-rose-500/40 text-rose-200'
+        : 'rounded-xl px-4 py-3 text-sm font-semibold bg-emerald-950/60 border border-emerald-500/40 text-emerald-200';
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 5000);
+    }
+
+    function saveResult() {
+      pauseChrono();
+      const athletesInput = document.getElementById('input-athletes').value.trim();
+      const judgesInput = document.getElementById('input-judges').value.trim() || 'Non précisé';
+
+      if (!athletesInput) {
+        showBanner('Veuillez saisir les prénoms du binôme Athlètes avant d’enregistrer.', true);
+        document.getElementById('input-athletes').focus();
+        return;
+      }
+
+      const totalSec = getFinalSeconds();
+      if (totalSec <= 0) {
+        showBanner('Le chronomètre est à 00:00. Lancez le chrono ou utilisez la saisie manuelle.', true);
+        return;
+      }
+
+      let totalNoReps = 0;
+      STAGES_CONFIG.forEach(s => {
+        if (s.type === 'ex') totalNoReps += judgeState.stages[s.id].noreps;
+      });
+
+      const list = loadResults();
+      list.push({
+        id: Date.now(),
+        athletes: athletesInput,
+        judges: judgesInput,
+        category: judgeState.category,
+        weight: judgeState.weight,
+        timeStr: getFormattedFinalTime(),
+        totalSec: totalSec,
+        noreps: totalNoReps,
+        vague: judgeState.vague
+      });
+
+      saveResultsList(list);
+      renderLeaderboard();
+      showBanner(`Résultat enregistré pour ${athletesInput} (${getFormattedFinalTime()}) !`);
+    }
+
+    function resetCurrentSheet() {
+      resetChrono();
+      document.getElementById('input-athletes').value = '';
+      document.getElementById('input-judges').value = '';
+      initJudgeState();
+      renderStages();
+      updateStats();
+      showBanner('Fiche juge réinitialisée pour le prochain binôme.');
+    }
+
+    function deleteResult(id) {
+      const list = loadResults().filter(item => item.id !== id);
+      saveResultsList(list);
+      renderLeaderboard();
+    }
+
+    let clearArmed = false;
+    function confirmClearLeaderboard(ev) {
+      const btn = ev.currentTarget;
+      if (!clearArmed) {
+        clearArmed = true;
+        btn.textContent = 'Cliquer pour confirmer';
+        btn.classList.add('bg-rose-600', 'text-white');
+        setTimeout(() => {
+          clearArmed = false;
+          btn.textContent = 'Vider le tableau';
+          btn.classList.remove('bg-rose-600', 'text-white');
+        }, 3500);
+      } else {
+        clearArmed = false;
+        saveResultsList([]);
+        renderLeaderboard();
+        btn.textContent = 'Vider le tableau';
+        btn.classList.remove('bg-rose-600', 'text-white');
+      }
+    }
+
+    function filterLeaderboard(cat) {
+      currentFilter = cat;
+      ['Tous', 'Garçons', 'Filles', 'Mixte'].forEach(c => {
+        const btn = document.getElementById(`filter-${c}`);
+        btn.className = c === cat
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-hyrox-yellow text-slate-950 transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 text-slate-300 hover:text-white transition';
+      });
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById('leaderboard-body');
+      let list = loadResults();
+
+      if (currentFilter !== 'Tous') {
+        list = list.filter(item => item.category === currentFilter);
+      }
+
+      list.sort((a, b) => a.totalSec - b.totalSec);
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-slate-500 text-sm">
+              Aucun résultat enregistré dans cette catégorie.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map((item, idx) => {
+        const rankBadge = idx === 0
+          ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-hyrox-yellow text-slate-950 font-extrabold text-xs">1</span>'
+          : `<span class="font-mono text-slate-400 font-bold pl-2">${idx + 1}</span>`;
+
+        const catColors = {
+          'Garçons': 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+          'Filles': 'bg-pink-500/15 text-pink-300 border-pink-500/30',
+          'Mixte': 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        };
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-3.5">${rankBadge}</td>
+            <td class="py-3 px-3.5 font-bold text-white">${item.athletes}</td>
+            <td class="py-3 px-3.5">
+              <span class="px-2 py-0.5 rounded border text-xs font-semibold ${catColors[item.category] || ''}">
+                ${item.category}
+              </span>
+            </td>
+            <td class="py-3 px-3.5 font-mono text-xs text-slate-300">${item.weight}</td>
+            <td class="py-3 px-3.5 font-mono font-bold text-base text-hyrox-yellow">${item.timeStr}</td>
+            <td class="py-3 px-3.5 font-mono text-xs ${item.noreps > 0 ? 'text-rose-400 font-bold' : 'text-emerald-400'}">
+              ${item.noreps}
+            </td>
+            <td class="py-3 px-3.5 text-xs text-slate-400">${item.judges}</td>
+            <td class="py-3 px-3.5 text-right">
+              <button
+                type="button"
+                onclick="deleteResult(${item.id})"
+                class="text-xs text-slate-500 hover:text-rose-400 font-semibold px-2 py-1"
+                title="Supprimer cette ligne"
+              >
+                Suppr.
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCSV() {
+      const list = loadResults().sort((a, b) => a.totalSec - b.totalSec);
+      if (list.length === 0) {
+        showBanner('Aucune donnée à exporter.', true);
+        return;
+      }
+      const headers = ['Rang', 'Vague', 'Binome Athletes', 'Categorie', 'Charge Totale Thrusters', 'Temps', 'Secondes', 'No-Reps', 'Binome Juges'];
+      const rows = list.map((item, idx) => [
+        idx + 1,
+        item.vague,
+        `"${item.athletes}"`,
+        item.category,
+        `"${item.weight}"`,
+        item.timeStr,
+        item.totalSec,
+        item.noreps,
+        `"${item.judges}"`
+      ]);
+      const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'resultats_mini_hyrox_3e.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. INITIALISATION AU CHARGEMENT
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      selectZone(1);
+      initJudgeState();
+      renderWeightButtons();
+      renderStages();
+      updateStats();
+      renderLeaderboard();
+    });
+  </script>
+</body>
+</html>
